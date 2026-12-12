@@ -44,11 +44,12 @@
   Lo que todavía no está hecho aparece en gris y no se puede tocar. Así el
   índice te sirve también de checklist de lo que falta del fin de semana.
 
-  FALTA COMPLETAR (una sola línea cada uno, en la fecha de abajo):
+  LA CABECERA DE LA FECHA (una línea cada uno):
       circuito:  el nombre del autódromo
-      sede:      provincia y largo del circuito
-      nro:       número de fecha del campeonato
-      cuando:    el día, sin el número de fecha
+      sede:      autódromo, ciudad y nombre del premio
+      nro:       número de fecha del campeonato (está comentado: si lo sabés,
+                 le sacás los /* */ y queda "Fecha 15" arriba del circuito)
+      cuando:    los días, sin el número de fecha
 
   CARGAR UN ANÁLISIS
   Le agregás la dirección al evento que corresponda:
@@ -434,11 +435,10 @@ var PAGES = "https://peter2514.github.io/TC4000ARG";
 
 var FECHAS = [
   {
-    /* <<< COMPLETAR: nombre del autódromo, provincia, número de fecha y día >>> */
-    circuito: "A confirmar",
-    nro: 1,
-    sede: "",
-    cuando: "",
+    circuito: "La Plata",
+    /* nro: 15,   <<< el número de fecha del campeonato, si lo querés mostrar */
+    sede: "Autódromo Roberto Mouras · La Plata · Premio Coronación",
+    cuando: "11-13/12/26",
     ultima: true,
     eventos: [
       { n:"1er Entrenamiento", primera:true,
