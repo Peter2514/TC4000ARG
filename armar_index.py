@@ -28,6 +28,11 @@ from pathlib import Path
 
 RAIZ = Path(__file__).parent
 
+# Encabezado del sitio. Cambiando estas dos líneas el mismo script sirve para
+# cualquier categoría.
+TITULO = 'Turismo 4000 Argentino'
+SUBTITULO = 'CPP y evolución de parciales, evento por evento'
+
 TIPO = {'cpp': ('CPP', 'Clasificación Por Parciales', '#C8A84B'),
         'ritmo': ('Ritmo', 'Ritmo de carrera vuelta a vuelta', '#2196F3'),
         'evolucion': ('Evolución', 'Cómo evolucionaron los parciales', '#16A34A')}
@@ -56,6 +61,13 @@ def leer(p):
 
 def fechas():
     out = []
+    # Si los análisis están sueltos en la raíz (sin carpeta de fecha todavía),
+    # igual se arma el índice con ellos.
+    sueltos = [a for a in (leer(p) for p in sorted(RAIZ.glob('*.html'))) if a]
+    if sueltos:
+        sueltos.sort(key=lambda a: a['orden'])
+        nombre = next((a['circuito'] for a in sueltos if a['circuito']), '') or 'Entrenamientos'
+        out.append({'anio': '', 'carpeta': '.', 'nro': '', 'nombre': nombre, 'analisis': sueltos})
     for anio in sorted([d for d in RAIZ.iterdir() if d.is_dir() and re.fullmatch(r'20\d\d', d.name)],
                        reverse=True):
         for f in sorted([d for d in anio.iterdir() if d.is_dir()],
@@ -120,7 +132,7 @@ def armar():
             nom, desc, col = TIPO[a['tipo']]
             pie = f"{a['pilotos']} pilotos" if a['pilotos'] else desc
             tarj.append(
-                f'<a class="t" href="{H.escape(f["carpeta"])}/{H.escape(a["arch"])}" style="--c:{col}">'
+                f'<a class="t" href="{(H.escape(f["carpeta"]) + "/") if f["carpeta"] != "." else ""}{H.escape(a["arch"])}" style="--c:{col}">'
                 f'<div class="t-tipo">{nom}</div>'
                 f'<div class="t-ses">{H.escape(SESION.get(a["ses"], "Fin de semana"))}</div>'
                 f'<div class="t-cat">{H.escape(CAT[a["cat"]])}</div>'
@@ -128,7 +140,7 @@ def armar():
         sub = f['analisis'][0]['sub']
         cuerpo.append(
             f'<section class="fecha"><div class="fecha-head">'
-            f'<span class="fecha-nro">Fecha {H.escape(f["nro"])}</span>'
+            + (f'<span class="fecha-nro">Fecha {H.escape(f["nro"])}</span>' if f["nro"] else '') +
             f'<span class="fecha-nombre">{H.escape(f["nombre"])}</span>'
             f'<span class="fecha-sub">{H.escape(sub)}</span></div>'
             f'<div class="tarjetas">{"".join(tarj)}</div></section>')
@@ -139,11 +151,11 @@ def armar():
     doc = ('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">'
            '<meta name="viewport" content="width=device-width,initial-scale=1.0">'
            '<meta name="color-scheme" content="light">'
-           '<title>Turismo Carretera · Análisis de tiempos</title>'
+           f'<title>{TITULO} · Análisis de tiempos</title>'
            f'<style>{CSS}</style></head><body>'
-           f'<header>{logo}<div><div class="header-title">TURISMO CARRETERA &nbsp;·&nbsp; '
+           f'<header>{logo}<div><div class="header-title">{TITULO.upper()} &nbsp;·&nbsp; '
            '<em>Análisis de tiempos</em></div>'
-           '<div class="header-sub">Turismo Carretera y TC Pista · CPP, ritmo y evolución por evento</div>'
+           f'<div class="header-sub">{SUBTITULO}</div>'
            '</div></header>'
            '<div class="hint"><b>Tocá un análisis para abrirlo.</b> Cada uno es interactivo: '
            'elegís pilotos, les ponés color y lo podés imprimir en una hoja.</div>'
