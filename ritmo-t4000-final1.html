@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light">
+<title>Ritmo — Tc4000 · 1era Final</title><style>
+:root{color-scheme:light only}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{font-family:Arial,sans-serif;background:#EFEFEC;color:#111;font-size:12px;display:flex;flex-direction:column;min-height:100vh;height:auto}
+header{background:#0D1B2A;padding:5px 10px;display:flex;align-items:center;gap:8px;border-bottom:3px solid #C8A84B;flex-shrink:0;padding-right:120px}
+.logo-plaque{background:#fff;border-radius:3px;padding:3px 5px;height:30px;display:flex;align-items:center}
+.header-title{font-size:12.5px;font-weight:700;color:#fff}
+.header-title em{color:#C8A84B;font-style:normal}
+.header-sub{font-size:9px;color:rgba(255,255,255,.5);margin-top:1px}
+.hint{background:#1A2E45;padding:3px 10px;font-size:10px;color:rgba(255,255,255,.7);flex-shrink:0}
+.hint b{color:#C8A84B}
+.controls{background:#12233A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;flex-shrink:0}
+.ctrl-group{display:flex;align-items:center;gap:5px}
+.ctrl-group.hide{display:none}
+.ctrl-label{font-size:9px;font-weight:700;color:#C8A84B;text-transform:uppercase;letter-spacing:.05em}
+select{font-size:11.5px;font-weight:600;padding:3px 6px;border-radius:5px;border:2px solid var(--pc,#444);background:#0D1B2A;color:#fff;max-width:190px}
+.mbtn{font-size:10px;font-weight:700;padding:4px 9px;border-radius:5px;border:1px solid #C8A84B;background:transparent;color:#C8A84B;cursor:pointer}
+.mbtn.active{background:#C8A84B;color:#0D1B2A}
+.sbtn{font-size:10px;font-weight:700;padding:4px 8px;border-radius:5px;border:1px solid var(--sc);background:transparent;color:#9DB8DE;cursor:pointer}
+.sbtn.active{background:var(--sc);color:#fff}
+.sbtn.s3.active{color:#111}
+.chip{font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:14px;border:2px solid var(--mc);background:transparent;color:var(--mc);cursor:pointer;opacity:.4}
+.chip.on{background:var(--mc);color:#0D1B2A;opacity:1}
+.chart-area{flex:1;min-height:0;padding:6px 10px;display:flex;flex-direction:column}
+.chart-title{font-size:12px;font-weight:700;color:#0D1B2A;margin-bottom:4px}
+#wrap{flex:1 1 auto;min-height:300px;position:relative}
+canvas{display:block}
+.legend{display:flex;gap:16px;padding:4px 10px;flex-wrap:wrap;align-items:center}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
+.leg-dot{width:11px;height:11px;border-radius:50%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;padding:6px 10px 10px}
+.stat-card{background:#fff;border-radius:8px;border:.5px solid #DDD;border-top:4px solid var(--pc);padding:8px 10px}
+.stat-name{font-size:12.5px;font-weight:700;margin-bottom:4px}
+.stat-sub{font-size:9.5px;color:#999;font-weight:400}
+.stat-rk{display:inline-block;min-width:17px;padding:1px 3px;margin-right:5px;border-radius:4px;color:#fff;font-size:10px;font-weight:700;text-align:center;vertical-align:1px}
+.stat-dif{font-size:9px;font-weight:700;color:#B0B0A8;margin-right:5px}
+.stat-row{display:flex;justify-content:space-between;font-size:10.5px;padding:1px 0}
+.stat-lbl{color:#888}
+.stat-val{font-weight:700}
+.maptoggle{position:fixed;top:11px;right:12px;z-index:80;font:700 11px Arial;padding:5px 12px;border-radius:6px;border:1.5px solid #C8A84B;background:rgba(13,27,42,.6);color:#C8A84B;cursor:pointer}
+.maptoggle.on{background:#C8A84B;color:#0D1B2A}
+.mappanel{position:fixed;top:48px;right:14px;width:400px;max-width:92vw;background:#fff;border:.5px solid #C8A84B;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:80;padding:7px 9px;display:none}
+.mappanel.open{display:block}
+.mp-head{display:flex;justify-content:space-between;align-items:center;font:700 9px Arial;color:#0D1B2A;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+.mp-head span::before{content:"\2837  ";color:#C8A84B}
+.mp-close{border:none;background:transparent;font-size:16px;line-height:1;cursor:pointer;color:#999;padding:0 2px}
+.mp-sec{font:700 10px Arial;text-align:center;margin-top:3px;min-height:14px;color:#0D1B2A}
+#trk .seg{transition:opacity .15s,stroke-width .15s}
+#trk.sel .seg{opacity:.35}
+#trk.sel .seg.on{opacity:1;stroke-width:19;filter:url(#glow)}
+/* --- autos del equipo: color fijo y tarjeta en alerta --- */
+.eq-chip{display:inline-block;padding:1px 5px;margin-right:5px;border-radius:4px;color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.06em;vertical-align:1px}
+.stat-card.equipo{border:1.5px solid var(--pc);animation:alerta 1.9s ease-in-out infinite}
+@keyframes alerta{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}50%{box-shadow:0 0 0 3px var(--pc)}}
+@media (prefers-reduced-motion:reduce){.stat-card.equipo{animation:none;box-shadow:0 0 0 2px var(--pc)}}
+@media print{.stat-card.equipo{animation:none;box-shadow:0 0 0 1.5px var(--pc)}}
+/* --- incrustado en Google Sites / pantallas chicas --- */
+@media (max-width:1100px){
+ .controls{gap:6px;padding:5px 8px}
+ .ctrl-label{font-size:8px}
+ select{font-size:10.5px;max-width:150px;padding:2px 5px}
+ .mbtn,.sbtn,.chip{font-size:9px;padding:3px 7px}
+ .stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;padding:5px 8px 8px}
+ .stat-name{font-size:11px}
+ .stat-row{font-size:9.5px}
+}
+@media (max-width:560px){
+ #wrap{min-height:260px}
+ .stats{grid-template-columns:1fr}
+ .legend{gap:10px;padding:4px 8px}
+ .leg-item{font-size:10px}
+}
+@media (max-width:700px){
+ select{max-width:120px}
+ .hint{font-size:9px}
+ .chart-title{font-size:11px}
+}
+@media (max-width:560px){
+ header{padding-right:132px;padding-top:4px;padding-bottom:4px;gap:6px}
+ .logo-plaque{height:24px;min-width:34px;padding:2px 4px}
+ .logo-plaque img{height:16px !important}
+ .header-title{font-size:10px;line-height:1.3}
+ .header-sub{font-size:7.5px;line-height:1.25}
+ .printbtn{top:6px;right:64px;font-size:9px;padding:3px 6px}
+ .maptoggle{top:6px;right:6px;font-size:9px;padding:3px 6px}
+ .ctrl-group{flex-wrap:wrap;gap:4px}
+ .ctrl-label{width:auto}
+ select{max-width:none;min-width:0;flex:1 1 140px}
+}
+header{padding-right:210px}
+.printbtn{position:fixed;top:11px;right:104px;z-index:80;font:700 11px Arial;padding:5px 12px;border-radius:6px;border:1.5px solid #C8A84B;background:rgba(13,27,42,.6);color:#C8A84B;cursor:pointer}
+.printbtn:hover{background:#C8A84B;color:#0D1B2A}
+/* --- impresión A4 apaisado: el gráfico y las tarjetas entran en una hoja --- */
+@page{size:A4 landscape;margin:7mm}
+body.printing{height:auto;overflow:visible;background:#fff}
+body.printing header{padding-right:8px;padding-top:3px;padding-bottom:3px}
+body.printing .controls,body.printing .maptoggle,body.printing .mappanel,body.printing .printbtn{display:none !important}
+body.printing .hint{font-size:8px;padding:2px 8px}
+body.printing .chart-area{flex:none;padding:4px 0 0}
+body.printing .chart-title{font-size:10px;margin-bottom:2px}
+body.printing #wrap{width:1066px;height:440px;flex:none}
+body.printing .legend{padding:2px 0;gap:12px}
+body.printing .leg-item{font-size:9px}
+body.printing .stats{grid-template-columns:repeat(5,1fr);gap:5px;padding:4px 0 0}
+body.printing .stat-card{padding:5px 6px;border-top-width:3px}
+body.printing .stat-name{font-size:9.5px;margin-bottom:2px}
+body.printing .stat-sub{font-size:8px}
+body.printing .stat-rk{font-size:8.5px;min-width:14px;margin-right:4px;padding:0 3px}
+body.printing .stat-dif{font-size:7.5px;margin-right:4px}
+body.printing .stat-row{font-size:8.2px;padding:0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{height:auto;overflow:visible;background:#fff}
+  .controls,.maptoggle,.mappanel,.printbtn{display:none !important}
+  header{padding-right:8px;padding-top:3px;padding-bottom:3px}
+  .hint{font-size:8px;padding:2px 8px}
+  .chart-area{flex:none;padding:4px 0 0;break-inside:avoid}
+  .chart-title{font-size:10px;margin-bottom:2px}
+  #wrap{width:1066px;height:440px;flex:none}
+  .legend{padding:2px 0;gap:12px}
+  .leg-item{font-size:9px}
+  .stats{grid-template-columns:repeat(5,1fr);gap:5px;padding:4px 0 0}
+  .stat-card{padding:5px 6px;border-top-width:3px;break-inside:avoid}
+  .stat-name{font-size:9.5px;margin-bottom:2px}
+  .stat-sub{font-size:8px}
+  .stat-rk{font-size:8.5px;min-width:14px;margin-right:4px;padding:0 3px}
+  .stat-dif{font-size:7.5px;margin-right:4px}
+  .stat-row{font-size:8.2px;padding:0}
+}
+</style></head><body>
+<header><div class="logo-plaque"><img src="data:image/png;base64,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" style="height:22px;width:auto;display:block"></div>
+<div><div class="header-title">TC4000 &nbsp;·&nbsp; <em>Análisis de Ritmo · 1era Final</em></div>
+<div class="header-sub">Turismo 4000 Argentino</div></div></header>
+<div class="hint"><b>Auto de Seguridad:</b> no hubo vueltas neutralizadas en esta carrera. Si las hubiera, toda vuelta que supere en más de 2 s la mejor del piloto repite el tiempo de la última vuelta buena (rombo dorado · AS) y queda fuera de las estadísticas. Una vuelta se toma como neutralizada sólo si la hizo lenta <b>todo el pelotón</b> (mediana +8 s), no un piloto solo: así la degradación normal del final no se confunde con un AS.</div>
+<button class="printbtn" id="btnPrint" title="Imprimir en A4 apaisado">🖨 Imprimir</button>
+
+<div class="controls">
+ <div class="ctrl-group"><div class="ctrl-label">Vista</div><button class="mbtn active" id="vP" onclick="setVista('pilotos')">Pilotos</button><button class="mbtn" id="vS" onclick="setVista(&#39;parciales&#39;)">Parciales de un piloto</button></div>
+ <div class="ctrl-group" id="gPil"><div class="ctrl-label">A / B / C / D</div><select id="pa"></select><select id="pb"></select><select id="pc"></select><select id="pd"></select></div>
+ <div class="ctrl-group hide" id="gMar"><div class="ctrl-label">Marcas</div><span id="chips" style="display:flex;gap:5px;flex-wrap:wrap"></span></div>
+ <div class="ctrl-group hide" id="gAut"><div class="ctrl-label">Marca</div><span id="chips2" style="display:flex;gap:5px;flex-wrap:wrap"></span></div>
+ <div class="ctrl-group hide" id="gPar"><div class="ctrl-label">Piloto</div><select id="psel"></select></div>
+ <div class="ctrl-group"><div class="ctrl-label">Modo</div><button class="mbtn active" id="mV" onclick="setMode('vuelta')">Vuelta</button><button class="mbtn" id="mS" onclick="setMode('sector')">Sector</button></div>
+ <div class="ctrl-group" id="secCtrl" style="opacity:.35"><div class="ctrl-label">Parcial</div>
+  <button class="sbtn s0" style="--sc:#E53935" onclick="setSector(0,this)">S1</button><button class="sbtn s1" style="--sc:#2196F3" onclick="setSector(1,this)">S2</button><button class="sbtn s2" style="--sc:#16A34A" onclick="setSector(2,this)">S3</button><button class="sbtn s3" style="--sc:#F5B301" onclick="setSector(3,this)">S4</button><button class="sbtn s4" style="--sc:#111111" onclick="setSector(4,this)">S5</button></div>
+ <div class="ctrl-group"><div class="ctrl-label">Zoom escala</div><input id="zoom" type="range" min="0" max="100" value="0" style="width:130px;accent-color:#C8A84B"><button class="mbtn" id="zauto">Auto</button></div>
+</div>
+<div class="chart-area"><div class="chart-title" id="ctitle">Tiempo de vuelta — vuelta a vuelta</div><div id="wrap"><canvas id="cv"></canvas></div></div>
+<div class="legend">
+ <span id="legPil" style="display:flex;gap:16px">
+  <span class="leg-item"><span class="leg-dot" style="background:#E53935"></span><span id="la">--</span></span>
+  <span class="leg-item"><span class="leg-dot" style="background:#2196F3"></span><span id="lb">--</span></span>
+  <span class="leg-item"><span class="leg-dot" style="background:#16A34A"></span><span id="lc">--</span></span>
+  <span class="leg-item"><span class="leg-dot" style="background:#9C27B0"></span><span id="ld">--</span></span>
+ </span>
+ <span id="legDyn" style="display:flex;gap:14px;flex-wrap:wrap"></span>
+ <span class="leg-item"><span class="leg-dot" style="background:#C8A84B;border-radius:2px;transform:rotate(45deg)"></span><span style="color:#8a6d1f">AS = Auto de Seguridad (tiempo puesto)</span></span>
+</div>
+<div class="stats" id="stats"></div>
+<script>
+const DATA={"NEWING J.": [{"total": 91.488, "sectors": [14.273, 15.117, 13.441, 29.33, 19.327]}, {"total": 92.161, "sectors": [14.341, 15.156, 13.539, 29.717, 19.408]}, {"total": 92.573, "sectors": [14.327, 15.343, 13.571, 29.953, 19.379]}, {"total": 92.495, "sectors": [14.313, 15.21, 13.474, 29.938, 19.56]}, {"total": 92.67, "sectors": [14.4, 15.198, 13.646, 29.939, 19.487]}, {"total": 92.742, "sectors": [14.353, 15.227, 13.58, 30.087, 19.495]}, {"total": 92.819, "sectors": [14.342, 15.444, 13.678, 29.98, 19.375]}, {"total": 92.638, "sectors": [14.314, 15.318, 13.472, 29.979, 19.555]}, {"total": 92.521, "sectors": [14.293, 15.243, 13.458, 29.902, 19.625]}, {"total": 92.736, "sectors": [14.366, 15.309, 13.483, 30.107, 19.471]}, {"total": 93.37, "sectors": [14.308, 15.267, 13.754, 30.207, 19.834]}], "SALSE S.": [{"total": 91.824, "sectors": [14.438, 15.163, 13.463, 29.353, 19.407]}, {"total": 91.905, "sectors": [14.561, 15.184, 13.383, 29.449, 19.328]}, {"total": 92.62, "sectors": [14.491, 15.21, 13.415, 29.858, 19.646]}, {"total": 92.478, "sectors": [14.555, 15.249, 13.503, 29.655, 19.516]}, {"total": 92.469, "sectors": [14.572, 15.214, 13.431, 29.823, 19.429]}, {"total": 92.795, "sectors": [14.533, 15.314, 13.5, 29.853, 19.595]}, {"total": 93.039, "sectors": [14.513, 15.35, 13.466, 30.021, 19.689]}, {"total": 92.635, "sectors": [14.473, 15.372, 13.445, 29.719, 19.626]}, {"total": 92.672, "sectors": [14.54, 15.21, 13.447, 29.876, 19.599]}, {"total": 92.853, "sectors": [14.538, 15.4, 13.478, 29.764, 19.673]}, {"total": 93.831, "sectors": [14.493, 15.479, 13.503, 30.533, 19.823]}], "VILLAMAYOR N.": [{"total": 92.649, "sectors": [14.361, 15.255, 13.457, 29.713, 19.863]}, {"total": 91.934, "sectors": [14.452, 15.335, 13.347, 29.471, 19.329]}, {"total": 91.95, "sectors": [14.516, 15.046, 13.326, 29.59, 19.472]}, {"total": 91.547, "sectors": [14.457, 15.093, 13.265, 29.431, 19.301]}, {"total": 92.357, "sectors": [14.41, 15.234, 13.441, 29.784, 19.488]}, {"total": 92.657, "sectors": [14.369, 15.347, 13.55, 29.826, 19.565]}, {"total": 92.967, "sectors": [14.4, 15.468, 13.62, 29.964, 19.515]}, {"total": 93.689, "sectors": [14.338, 16.232, 13.711, 29.815, 19.593]}, {"total": 92.16, "sectors": [14.41, 15.071, 13.445, 29.767, 19.467]}, {"total": 93.247, "sectors": [14.26, 15.663, 13.502, 30.235, 19.587]}, {"total": 95.529, "sectors": [14.39, 15.27, 13.558, 30.283, 22.028]}], "GONZALEZ G.": [{"total": 91.773, "sectors": [14.09, 14.897, 13.627, 29.568, 19.591]}, {"total": 92.632, "sectors": [14.291, 15.83, 13.362, 29.759, 19.39]}, {"total": 91.965, "sectors": [14.279, 15.327, 13.256, 29.59, 19.513]}, {"total": 91.651, "sectors": [14.27, 15.159, 13.267, 29.694, 19.261]}, {"total": 91.919, "sectors": [14.302, 15.093, 13.286, 29.845, 19.393]}, {"total": 93.487, "sectors": [14.202, 15.349, 13.515, 30.771, 19.65]}, {"total": 92.137, "sectors": [14.278, 15.203, 13.3, 29.93, 19.426]}, {"total": 92.648, "sectors": [14.209, 15.646, 13.43, 29.92, 19.443]}, {"total": 92.366, "sectors": [14.218, 15.04, 13.708, 30.059, 19.341]}, {"total": 92.817, "sectors": [14.196, 15.558, 13.635, 29.921, 19.507]}, {"total": 97.082, "sectors": [14.174, 15.727, 13.585, 30.468, 23.128]}], "CECIAGA O.": [{"total": 92.788, "sectors": [14.691, 15.509, 13.396, 29.607, 19.585]}, {"total": 93.142, "sectors": [14.822, 15.504, 13.417, 29.724, 19.675]}, {"total": 93.239, "sectors": [14.828, 15.739, 13.457, 29.574, 19.641]}, {"total": 93.594, "sectors": [14.793, 15.561, 13.552, 30.151, 19.537]}, {"total": 93.041, "sectors": [14.835, 15.333, 13.399, 29.798, 19.676]}, {"total": 93.512, "sectors": [14.827, 15.55, 13.497, 29.921, 19.717]}, {"total": 93.371, "sectors": [14.784, 15.464, 13.554, 29.988, 19.581]}, {"total": 93.149, "sectors": [14.747, 15.521, 13.526, 29.818, 19.537]}, {"total": 93.215, "sectors": [14.667, 15.327, 13.523, 30.119, 19.579]}, {"total": 93.276, "sectors": [14.694, 15.541, 13.455, 30.088, 19.498]}, {"total": 94.141, "sectors": [14.704, 15.374, 13.612, 29.982, 20.469]}], "BARNETCHE F.": [{"total": 92.577, "sectors": [14.573, 15.342, 13.588, 29.508, 19.566]}, {"total": 92.81, "sectors": [14.693, 15.338, 13.624, 29.727, 19.428]}, {"total": 93.021, "sectors": [14.54, 15.324, 13.858, 29.802, 19.497]}, {"total": 93.728, "sectors": [14.691, 15.701, 13.747, 29.907, 19.682]}, {"total": 93.171, "sectors": [14.745, 15.249, 13.61, 30.041, 19.526]}, {"total": 93.368, "sectors": [14.758, 15.48, 13.629, 29.797, 19.704]}, {"total": 94.149, "sectors": [14.789, 16.0, 13.607, 30.13, 19.623]}, {"total": 93.413, "sectors": [14.737, 15.434, 13.61, 29.941, 19.691]}, {"total": 92.906, "sectors": [14.747, 15.533, 13.574, 29.602, 19.45]}, {"total": 93.182, "sectors": [14.698, 15.271, 13.389, 29.998, 19.826]}, {"total": 101.327, "sectors": [14.638, 15.179, 13.406, 30.161, 27.943]}], "ZUBIA R.": [{"total": 93.613, "sectors": [14.626, 15.633, 13.722, 29.897, 19.735]}, {"total": 93.422, "sectors": [14.782, 15.434, 13.587, 29.996, 19.623]}, {"total": 93.648, "sectors": [14.753, 15.499, 13.586, 30.058, 19.752]}, {"total": 93.788, "sectors": [14.816, 15.395, 13.741, 30.105, 19.731]}, {"total": 93.625, "sectors": [14.852, 15.445, 13.593, 30.017, 19.718]}, {"total": 94.128, "sectors": [14.811, 15.561, 13.755, 30.177, 19.824]}, {"total": 94.031, "sectors": [14.837, 15.569, 13.584, 30.15, 19.891]}, {"total": 94.016, "sectors": [14.811, 15.451, 13.694, 30.143, 19.917]}, {"total": 94.29, "sectors": [14.76, 15.541, 13.694, 30.419, 19.876]}, {"total": 94.0, "sectors": [14.748, 15.504, 13.692, 30.16, 19.896]}, {"total": 94.772, "sectors": [14.751, 15.449, 13.733, 30.377, 20.462]}], "NEWING W.": [{"total": 92.129, "sectors": [14.511, 15.17, 13.454, 29.356, 19.638]}, {"total": 92.913, "sectors": [14.582, 15.335, 13.739, 29.863, 19.394]}, {"total": 92.969, "sectors": [14.575, 15.147, 14.082, 29.597, 19.568]}, {"total": 93.538, "sectors": [14.664, 15.561, 13.851, 29.743, 19.719]}, {"total": 93.383, "sectors": [14.624, 15.442, 13.669, 30.128, 19.52]}, {"total": 93.25, "sectors": [14.622, 15.51, 13.734, 29.592, 19.792]}, {"total": 93.427, "sectors": [14.531, 15.287, 13.479, 30.487, 19.643]}, {"total": null, "sectors": [null, null, null, null, null]}, {"total": null, "sectors": [null, null, null, null, null]}, {"total": 93.497, "sectors": [14.619, 15.167, 14.017, 30.099, 19.595]}, {"total": 93.075, "sectors": [14.621, 15.046, 13.466, 29.913, 20.029]}], "COSTANZO N.": [{"total": 92.631, "sectors": [14.243, 15.211, 13.433, 29.838, 19.906]}, {"total": 92.755, "sectors": [14.374, 15.117, 13.353, 29.842, 20.069]}, {"total": 93.522, "sectors": [14.486, 15.663, 13.559, 30.096, 19.718]}, {"total": 93.447, "sectors": [14.438, 15.998, 13.52, 29.94, 19.551]}, {"total": 93.094, "sectors": [14.458, 15.013, 13.667, 30.245, 19.711]}, {"total": 94.03, "sectors": [14.497, 15.161, 13.421, 30.32, 20.631]}, {"total": 94.014, "sectors": [14.575, 15.137, 13.596, 30.846, 19.86]}, {"total": 93.268, "sectors": [14.325, 15.527, 13.529, 30.242, 19.645]}, {"total": 92.717, "sectors": [14.394, 15.073, 13.368, 30.384, 19.498]}, {"total": 93.481, "sectors": [14.356, 15.127, 13.752, 30.495, 19.751]}, {"total": 103.816, "sectors": [14.325, 15.132, 13.557, 30.434, 30.368]}], "LYNN F.": [{"total": 94.009, "sectors": [14.34, 15.962, 13.832, 30.193, 19.682]}, {"total": 93.925, "sectors": [14.524, 15.681, 13.781, 30.379, 19.56]}, {"total": 93.789, "sectors": [14.569, 15.618, 13.722, 30.296, 19.584]}, {"total": 93.771, "sectors": [14.486, 15.648, 13.796, 30.191, 19.65]}, {"total": 94.173, "sectors": [14.673, 15.705, 13.827, 30.279, 19.689]}, {"total": 94.019, "sectors": [14.641, 15.687, 13.757, 30.17, 19.764]}, {"total": 94.498, "sectors": [14.641, 15.718, 13.985, 30.449, 19.705]}, {"total": 93.944, "sectors": [14.652, 15.682, 13.661, 30.206, 19.743]}, {"total": 94.709, "sectors": [14.627, 15.703, 13.916, 30.551, 19.912]}, {"total": 94.551, "sectors": [14.609, 15.792, 14.005, 30.413, 19.732]}, {"total": 95.363, "sectors": [14.64, 16.055, 13.851, 30.75, 20.067]}], "MUTEVELIS M.": [{"total": 94.454, "sectors": [14.389, 16.089, 13.927, 30.198, 19.851]}, {"total": 94.208, "sectors": [14.441, 15.954, 14.257, 30.045, 19.511]}, {"total": 94.197, "sectors": [14.383, 15.515, 14.131, 30.61, 19.558]}, {"total": 94.388, "sectors": [14.343, 15.813, 13.938, 30.663, 19.631]}, {"total": 94.072, "sectors": [14.466, 15.625, 13.744, 30.267, 19.97]}, {"total": 94.593, "sectors": [14.317, 15.978, 13.86, 30.425, 20.013]}, {"total": 93.629, "sectors": [14.321, 15.735, 13.703, 30.082, 19.788]}, {"total": 94.605, "sectors": [14.346, 15.919, 14.259, 30.248, 19.833]}, {"total": 94.381, "sectors": [14.482, 16.049, 13.753, 30.527, 19.57]}, {"total": 93.83, "sectors": [14.355, 15.909, 13.867, 30.067, 19.632]}, {"total": 94.762, "sectors": [14.423, 16.022, 14.07, 30.246, 20.001]}], "GRIJNIEWICZ G.": [{"total": 94.054, "sectors": [14.499, 15.429, 14.205, 30.157, 19.764]}, {"total": 94.04, "sectors": [14.615, 15.579, 13.652, 30.472, 19.722]}, {"total": 94.371, "sectors": [14.693, 15.811, 13.705, 30.442, 19.72]}, {"total": 94.086, "sectors": [14.665, 15.492, 13.718, 30.451, 19.76]}, {"total": 95.679, "sectors": [14.758, 15.627, 14.913, 30.553, 19.828]}, {"total": 94.786, "sectors": [14.763, 15.826, 13.957, 30.479, 19.761]}, {"total": 94.353, "sectors": [14.765, 15.673, 13.717, 30.385, 19.813]}, {"total": 95.478, "sectors": [14.743, 16.264, 14.191, 30.576, 19.704]}, {"total": 94.633, "sectors": [14.613, 15.752, 14.041, 30.645, 19.582]}, {"total": 94.505, "sectors": [14.586, 15.62, 13.946, 30.632, 19.721]}, {"total": 94.476, "sectors": [14.651, 15.587, 13.807, 30.426, 20.005]}], "TADDEO M.": [{"total": 94.131, "sectors": [14.729, 15.601, 13.691, 30.306, 19.804]}, {"total": 93.92, "sectors": [14.845, 15.455, 13.573, 30.338, 19.709]}, {"total": 94.655, "sectors": [14.808, 15.542, 13.754, 30.609, 19.942]}, {"total": 94.412, "sectors": [14.949, 15.898, 13.594, 30.093, 19.878]}, {"total": 95.156, "sectors": [14.923, 15.47, 14.037, 30.934, 19.792]}, {"total": 95.033, "sectors": [14.818, 15.604, 13.915, 30.71, 19.986]}, {"total": 95.404, "sectors": [14.894, 15.793, 13.834, 30.597, 20.286]}, {"total": 95.526, "sectors": [14.912, 15.551, 14.022, 30.819, 20.222]}, {"total": 94.78, "sectors": [14.982, 15.697, 13.716, 30.5, 19.885]}, {"total": 94.253, "sectors": [14.902, 15.437, 13.773, 30.238, 19.903]}, {"total": 95.783, "sectors": [14.96, 15.734, 13.79, 30.713, 20.586]}], "CORRAL F.": [{"total": 95.203, "sectors": [14.333, 16.026, 14.455, 30.24, 20.149]}, {"total": 94.381, "sectors": [14.627, 15.832, 13.641, 30.32, 19.961]}, {"total": 94.339, "sectors": [14.647, 15.712, 13.679, 30.464, 19.837]}, {"total": 94.436, "sectors": [14.612, 15.686, 13.754, 30.432, 19.952]}, {"total": 94.422, "sectors": [14.629, 15.593, 13.77, 30.366, 20.064]}, {"total": 95.414, "sectors": [14.681, 15.761, 13.883, 30.996, 20.093]}, {"total": 94.393, "sectors": [14.685, 15.761, 13.757, 30.403, 19.787]}, {"total": 94.581, "sectors": [14.599, 15.745, 13.77, 30.544, 19.923]}, {"total": 94.672, "sectors": [14.624, 15.804, 13.818, 30.478, 19.948]}, {"total": 95.026, "sectors": [14.674, 15.603, 13.777, 30.982, 19.99]}, {"total": 95.024, "sectors": [14.77, 15.709, 13.785, 30.519, 20.241]}], "KECHICHIAN A.": [{"total": 95.873, "sectors": [14.621, 16.141, 14.59, 30.362, 20.159]}, {"total": 94.212, "sectors": [14.813, 15.498, 13.644, 30.404, 19.853]}, {"total": 94.598, "sectors": [14.833, 15.473, 13.754, 30.65, 19.888]}, {"total": 94.255, "sectors": [14.73, 15.437, 13.585, 30.648, 19.855]}, {"total": 94.597, "sectors": [14.833, 15.52, 13.72, 30.432, 20.092]}, {"total": 95.428, "sectors": [14.836, 15.386, 14.255, 30.819, 20.132]}, {"total": 94.639, "sectors": [14.826, 15.544, 13.727, 30.646, 19.896]}, {"total": 94.374, "sectors": [14.881, 15.441, 13.726, 30.416, 19.91]}, {"total": 94.52, "sectors": [14.828, 15.613, 13.695, 30.416, 19.968]}, {"total": 95.107, "sectors": [14.839, 15.292, 13.888, 30.906, 20.182]}, {"total": 94.778, "sectors": [14.986, 15.497, 13.946, 30.424, 19.925]}], "BARTUCCI A.": [{"total": 109.1, "sectors": [14.497, 15.829, 13.618, 44.332, 20.824]}, {"total": 93.957, "sectors": [14.634, 15.697, 13.593, 30.194, 19.839]}, {"total": 94.122, "sectors": [14.605, 15.71, 13.677, 30.263, 19.867]}, {"total": 94.395, "sectors": [14.618, 15.82, 13.765, 30.3, 19.892]}, {"total": 94.269, "sectors": [14.621, 15.773, 13.888, 30.105, 19.882]}, {"total": 94.843, "sectors": [14.626, 15.779, 13.779, 30.821, 19.838]}, {"total": 95.778, "sectors": [14.539, 16.199, 14.16, 30.868, 20.012]}, {"total": 95.002, "sectors": [14.568, 15.903, 13.936, 30.69, 19.905]}, {"total": 95.279, "sectors": [14.627, 15.799, 14.053, 30.747, 20.053]}, {"total": 94.871, "sectors": [14.606, 15.896, 13.836, 30.578, 19.955]}, {"total": 95.911, "sectors": [14.699, 15.888, 14.012, 31.026, 20.286]}], "GONZALEZ L.": [{"total": 94.839, "sectors": [14.616, 15.578, 13.834, 30.537, 20.274]}, {"total": 93.944, "sectors": [14.877, 15.755, 13.594, 30.034, 19.684]}, {"total": 94.941, "sectors": [15.3, 15.375, 14.055, 30.67, 19.541]}, {"total": 94.524, "sectors": [14.543, 15.673, 13.798, 30.661, 19.849]}, {"total": 94.223, "sectors": [14.843, 15.351, 13.961, 30.304, 19.764]}, {"total": 112.373, "sectors": [14.554, 15.642, 14.275, 47.888, 20.014]}, {"total": 93.746, "sectors": [14.874, 15.594, 13.638, 30.093, 19.547]}, {"total": 94.061, "sectors": [14.82, 15.609, 13.633, 30.175, 19.824]}, {"total": 95.708, "sectors": [14.83, 16.765, 14.18, 30.266, 19.667]}, {"total": 93.643, "sectors": [14.78, 15.322, 13.599, 30.264, 19.678]}, {"total": 95.057, "sectors": [14.82, 15.422, 13.705, 30.784, 20.326]}], "KECHICHIAN K.": [{"total": 96.076, "sectors": [14.718, 16.241, 14.251, 30.693, 20.173]}, {"total": 96.489, "sectors": [15.042, 16.262, 13.891, 30.894, 20.4]}, {"total": 96.278, "sectors": [15.122, 16.219, 13.958, 30.771, 20.208]}, {"total": 96.095, "sectors": [15.023, 16.514, 13.965, 30.472, 20.121]}, {"total": 95.868, "sectors": [15.04, 16.304, 13.869, 30.569, 20.086]}, {"total": 96.682, "sectors": [15.051, 16.175, 14.26, 30.976, 20.22]}, {"total": 96.288, "sectors": [15.035, 16.116, 14.06, 30.766, 20.311]}, {"total": 96.56, "sectors": [15.072, 16.262, 13.905, 30.992, 20.329]}, {"total": 98.221, "sectors": [15.044, 16.988, 15.118, 30.782, 20.289]}, {"total": 96.796, "sectors": [14.96, 16.306, 14.119, 31.03, 20.381]}, {"total": 98.65, "sectors": [15.063, 16.798, 14.376, 31.523, 20.89]}], "SEXE N.": [{"total": 94.731, "sectors": [14.676, 15.74, 13.828, 30.55, 19.937]}, {"total": 93.17, "sectors": [14.881, 15.612, 13.489, 29.514, 19.674]}, {"total": 94.367, "sectors": [14.762, 15.681, 13.536, 30.43, 19.958]}, {"total": 94.836, "sectors": [14.918, 16.248, 13.869, 29.987, 19.814]}, {"total": 94.845, "sectors": [14.871, 15.687, 14.142, 30.27, 19.875]}, {"total": 180.705, "sectors": [14.919, 16.028, 14.374, 115.637, 19.747]}, {"total": 94.471, "sectors": [14.91, 15.803, 13.898, 30.035, 19.825]}, {"total": 93.979, "sectors": [14.89, 15.717, 13.693, 30.045, 19.634]}, {"total": 95.222, "sectors": [15.065, 15.858, 13.578, 29.989, 20.732]}, {"total": 161.272, "sectors": [21.814, 51.272, 17.875, 36.269, 34.042]}, {"total": null, "sectors": [null, null, null, null, null]}], "TONLORENZI M.": [{"total": 93.829, "sectors": [14.587, 15.675, 13.864, 29.994, 19.709]}, {"total": 93.557, "sectors": [14.844, 15.337, 13.651, 29.918, 19.807]}, {"total": 94.381, "sectors": [14.876, 15.746, 13.879, 30.103, 19.777]}, {"total": 95.055, "sectors": [14.949, 15.855, 14.08, 30.305, 19.866]}, {"total": 95.767, "sectors": [15.094, 15.758, 14.809, 30.259, 19.847]}, {"total": 102.524, "sectors": [15.136, 15.563, 14.037, 30.322, 27.466]}, {"total": null, "sectors": [null, null, null, null, null]}, {"total": null, "sectors": [null, null, null, null, null]}, {"total": null, "sectors": [null, null, null, null, null]}, {"total": null, "sectors": [null, null, null, null, null]}, {"total": null, "sectors": [null, null, null, null, null]}]};
+const NUM={"NEWING J.": "4", "SALSE S.": "181", "VILLAMAYOR N.": "1", "GONZALEZ G.": "3", "CECIAGA O.": "55", "BARNETCHE F.": "52", "ZUBIA R.": "6", "NEWING W.": "44", "COSTANZO N.": "64", "LYNN F.": "53", "MUTEVELIS M.": "20", "GRIJNIEWICZ G.": "8", "TADDEO M.": "10", "CORRAL F.": "38", "KECHICHIAN A.": "15", "BARTUCCI A.": "12", "GONZALEZ L.": "156", "KECHICHIAN K.": "99", "SEXE N.": "5", "TONLORENZI M.": "133"};
+const MARCA={"NEWING J.": "", "SALSE S.": "", "VILLAMAYOR N.": "", "GONZALEZ G.": "", "CECIAGA O.": "", "BARNETCHE F.": "", "ZUBIA R.": "", "NEWING W.": "", "COSTANZO N.": "", "LYNN F.": "", "MUTEVELIS M.": "", "GRIJNIEWICZ G.": "", "TADDEO M.": "", "CORRAL F.": "", "KECHICHIAN A.": "", "BARTUCCI A.": "", "GONZALEZ L.": "", "KECHICHIAN K.": "", "SEXE N.": "", "TONLORENZI M.": ""};
+const MODELO={"NEWING J.": "", "SALSE S.": "", "VILLAMAYOR N.": "", "GONZALEZ G.": "", "CECIAGA O.": "", "BARNETCHE F.": "", "ZUBIA R.": "", "NEWING W.": "", "COSTANZO N.": "", "LYNN F.": "", "MUTEVELIS M.": "", "GRIJNIEWICZ G.": "", "TADDEO M.": "", "CORRAL F.": "", "KECHICHIAN A.": "", "BARTUCCI A.": "", "GONZALEZ L.": "", "KECHICHIAN K.": "", "SEXE N.": "", "TONLORENZI M.": ""};
+const PILOTS=["NEWING J.", "VILLAMAYOR N.", "GONZALEZ G.", "SALSE S.", "NEWING W.", "BARNETCHE F.", "COSTANZO N.", "CECIAGA O.", "SEXE N.", "ZUBIA R.", "TONLORENZI M.", "MUTEVELIS M.", "GONZALEZ L.", "LYNN F.", "TADDEO M.", "BARTUCCI A.", "GRIJNIEWICZ G.", "KECHICHIAN A.", "CORRAL F.", "KECHICHIAN K."];
+const DEF=["NEWING J.", "VILLAMAYOR N.", "GONZALEZ G.", "SALSE S."];
+const MARCAS=[];
+const MCOLOR={};
+const MCOUNT={};
+const LAPS=[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const NLAPS=11;
+const DROP=2.0;
+const ASLAPS=[];
+const SCOL=["#E53935", "#2196F3", "#16A34A", "#F5B301", "#111111"];
+const EQUIPO={};
+const POOL=["#7B1FA2", "#0097A7", "#C2185B", "#6D4C41", "#455A64", "#827717", "#3F51B5", "#00796B", "#AD1457", "#EF6C00"];
+// Color de cada piloto: los del equipo tienen el suyo fijo (atado al auto) y no
+// se reasigna nunca; el resto toma uno del POOL, sin repetir en el mismo grafico.
+function colorDe(n,usados){
+  if(EQUIPO[n]){usados.push(EQUIPO[n]);return EQUIPO[n];}
+  const libre=POOL.find(c=>usados.indexOf(c)<0)||POOL[usados.length%POOL.length];
+  usados.push(libre);return libre;}
+function asignPilotos(){const nn=sels.map(s=>s.value),usados=[];
+  return nn.map(n=>n?{n:n,color:colorDe(n,usados)}:null);}
+let vista='pilotos',mode='vuelta',sector=0,zoom=0,autoFit=false,marcaSel=MARCAS[0],pilSec=null;
+const visM={};MARCAS.forEach(m=>visM[m]=true);
+const sels=[document.getElementById('pa'),document.getElementById('pb'),document.getElementById('pc'),document.getElementById('pd')];
+sels.forEach((s,i)=>{
+  s.innerHTML='<option value="">— ninguno —</option>'+PILOTS.map(a=>`<option value="${a}">#${NUM[a]} ${a}${MARCA[a]?' · '+MARCA[a]:''}</option>`).join('');
+  s.value=DEF[i]||'';s.onchange=draw;});
+const chipBox=document.getElementById('chips');
+MARCAS.forEach(m=>{const b=document.createElement('button');b.className='chip on';b.style.setProperty('--mc',MCOLOR[m]);
+  b.textContent=m+' ('+MCOUNT[m]+')';b.onclick=()=>{visM[m]=!visM[m];b.classList.toggle('on',visM[m]);draw();};chipBox.appendChild(b);});
+const psel=document.getElementById('psel');
+if(psel){psel.innerHTML=PILOTS.map(a=>`<option value="${a}">#${NUM[a]} ${a}</option>`).join('');
+  pilSec=PILOTS[0]; psel.value=pilSec; psel.onchange=()=>{pilSec=psel.value;title();draw();};}
+const chipBox2=document.getElementById('chips2'),chips2=[];
+if(chipBox2)
+MARCAS.forEach(m=>{const b=document.createElement('button');b.className='chip'+(m===marcaSel?' on':'');b.style.setProperty('--mc',MCOLOR[m]);
+  b.textContent=m+' ('+MCOUNT[m]+')';b.onclick=()=>{marcaSel=m;chips2.forEach(([c,k])=>c.classList.toggle('on',k===m));title();draw();};
+  chips2.push([b,m]);chipBox2.appendChild(b);});
+function setVista(v){vista=v;
+  document.getElementById('vP').className='mbtn'+(v==='pilotos'?' active':'');
+  // en TC no hay vistas por marca: los botones y sus grupos no existen
+  const bM=document.getElementById('vM'),bA=document.getElementById('vA');
+  if(bM)bM.className='mbtn'+(v==='marca'?' active':'');
+  if(bA)bA.className='mbtn'+(v==='autos'?' active':'');
+  document.getElementById('gPil').classList.toggle('hide',v!=='pilotos');
+  const gM=document.getElementById('gMar'),gA=document.getElementById('gAut');
+  if(gM)gM.classList.toggle('hide',v!=='marca');
+  if(gA)gA.classList.toggle('hide',v!=='autos');
+  const bS=document.getElementById('vS'),gP=document.getElementById('gPar');
+  if(bS)bS.className='mbtn'+(v==='parciales'?' active':'');
+  if(gP)gP.classList.toggle('hide',v!=='parciales');
+  document.getElementById('gPil').classList.toggle('hide',v!=='pilotos');
+  document.getElementById('legPil').style.display=v==='pilotos'?'flex':'none';
+  title();draw();}
+function setMode(m){mode=m;
+  document.getElementById('mV').className='mbtn'+(m==='vuelta'?' active':'');
+  document.getElementById('mS').className='mbtn'+(m==='sector'?' active':'');
+  document.getElementById('secCtrl').style.opacity=m==='sector'?'1':'.35';
+  syncTrack();title();draw();}
+function setSector(s,btn){sector=s;document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');else document.querySelectorAll('.sbtn')[s].classList.add('active');
+  if(mode!=='sector')setMode('sector');else{syncTrack();title();draw();}}
+function title(){
+  if(vista==='parciales'){document.getElementById('ctitle').textContent=
+    'Los 5 parciales de '+(pilSec||'—')+' — cada uno contra su propio mejor (segundos perdidos)';return;}
+  const q=mode==='vuelta'?'Tiempo de vuelta':'Parcial '+(sector+1);
+  const x=vista==='marca'?' · promedio por marca':(vista==='autos'?' · autos '+marcaSel:'');
+  document.getElementById('ctitle').textContent=q+' — vuelta a vuelta'+x;}
+function fmtT(v){if(v==null)return'—';const m=Math.floor(v/60),s=v-m*60;return m>0?m+':'+s.toFixed(3).padStart(6,'0'):v.toFixed(3);}
+function rawOf(p){return DATA[p]?DATA[p].map(l=>{if(mode==='vuelta')return l.total;const s=l.sectors[sector];return(s&&s>0)?s:null;}):[];}
+function getValues(p){
+  const raw=rawOf(p),valid=raw.filter(v=>v!=null);
+  if(!valid.length)return raw.map(()=>({val:null,neutral:false}));
+  const best=Math.min(...valid),thr=best+DROP;
+  const firstOK=raw.find(v=>v!=null&&v<=thr);
+  let last=null;
+  return raw.map((v,i)=>{if(v==null)return{val:null,neutral:false};
+    // sólo es AS si ADEMÁS la vuelta fue lenta para todo el pelotón
+    if(v<=thr||ASLAPS.indexOf(LAPS[i])<0){last=v;return{val:v,neutral:false};}
+    return{val:(last!=null?last:firstOK),neutral:true};});}
+function valsDe(p,k){
+  const raw=DATA[p]?DATA[p].map(l=>{const v=l.sectors[k];return(v&&v>0)?v:null;}):[];
+  const valid=raw.filter(v=>v!=null);
+  if(!valid.length)return raw.map(()=>({val:null,neutral:false}));
+  const best=Math.min(...valid),thr=best+DROP,firstOK=raw.find(v=>v!=null&&v<=thr);
+  let last=null;
+  return raw.map((v,i)=>{if(v==null)return{val:null,neutral:false};
+    if(v<=thr||ASLAPS.indexOf(LAPS[i])<0){last=v;return{val:v,neutral:false};}
+    return{val:(last!=null?last:firstOK),neutral:true};});}
+function getMarca(m){
+  const drv=PILOTS.filter(a=>MARCA[a]===m),per=drv.map(getValues);
+  const n=NLAPS,avg=[];
+  for(let i=0;i<n;i++){
+    const good=per.map(s=>s[i]).filter(o=>o&&!o.neutral&&o.val!=null).map(o=>o.val);
+    avg.push(good.length?good.reduce((a,b)=>a+b,0)/good.length:null);}
+  const firstOK=avg.find(v=>v!=null);
+  const out=[];let last=null;
+  for(let i=0;i<n;i++){
+    if(avg[i]!=null){last=avg[i];out.push({val:avg[i],neutral:false});continue;}
+    const any=per.some(s=>s[i]&&s[i].val!=null);
+    out.push(any?{val:(last!=null?last:firstOK),neutral:true}:{val:null,neutral:false});}
+  return out;}
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function active(){
+  if(vista==='pilotos'){
+    return asignPilotos().filter(Boolean).map(o=>({key:o.n,label:'#'+NUM[o.n]+' '+o.n,
+      sub:MARCA[o.n]+' '+MODELO[o.n],color:o.color,equipo:!!EQUIPO[o.n],s:getValues(o.n)}));}
+  if(vista==='parciales'){
+    if(!pilSec)return [];
+    return SCOL.map((c,k)=>{
+      const s=valsDe(pilSec,k),v=s.filter(o=>o.val!=null).map(o=>o.val);
+      // cada parcial se dibuja contra su propio mejor: si no, las 5 curvas quedan
+      // separadas por segundos y no se ve la evolución de ninguna
+      return {key:'P'+(k+1),label:'Parcial '+(k+1),sub:'',color:c,equipo:false,
+              s:s,off:v.length?Math.min(...v):0};});}
+  if(vista==='autos'){const usados=[];
+    return PILOTS.filter(a=>MARCA[a]===marcaSel)
+      .map(a=>({key:a,label:'#'+NUM[a]+' '+a,sub:MODELO[a],color:colorDe(a,usados),
+                equipo:!!EQUIPO[a],s:getValues(a)}));}
+  return MARCAS.filter(m=>visM[m]).map(m=>({key:m,label:m,sub:MCOUNT[m]+' autos',color:MCOLOR[m],s:getMarca(m)}));}
+function draw(){
+  const wrap=document.getElementById('wrap'),dpr=devicePixelRatio||1;
+  const W=Math.max(wrap.clientWidth,200),H=Math.max(wrap.clientHeight,220);
+  cv.style.width=W+'px';cv.style.height=H+'px';   // alto explicito: sin esto algunos navegadores lo dibujan a tamaño del bitmap y se monta sobre las tarjetas
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#EFEFEC';ctx.fillRect(0,0,W,H);   // fondo propio: el grafico se lee igual si el navegador fuerza modo oscuro
+  const act=active();
+  if(vista==='pilotos'){const as=asignPilotos();
+    sels.forEach((sl,k)=>sl.style.setProperty('--pc',as[k]?as[k].color:'#444'));
+    ['la','lb','lc','ld'].forEach((id,k)=>{const el=document.getElementById(id);
+      el.textContent=as[k]?as[k].n:'—';
+      const d=el.previousElementSibling; if(d) d.style.background=as[k]?as[k].color:'#bbb';});}
+  document.getElementById('legDyn').innerHTML=vista==='autos'
+    ? act.map(a=>'<span class="leg-item"><span class="leg-dot" style="background:'+a.color+'"></span>'+a.key+'</span>').join('') : '';
+  const allVals=[];act.forEach(a=>a.s.forEach(o=>{if(o.val!=null)allVals.push(o.val-(a.off||0));}));
+  cards(act);
+  if(!allVals.length){ctx.fillStyle='#888';ctx.font='13px Arial';ctx.textAlign='center';
+    ctx.fillText(vista==='marca'?'Elegí al menos una marca':'Elegí al menos un piloto',W/2,H/2);return;}
+  const minV=Math.min(...allVals),maxV=Math.max(...allVals);
+  const srt=[...allVals].sort((a,b)=>a-b),mediana=srt[Math.floor(srt.length/2)];
+  // Escala vertical. Con el zoom al minimo la escala es AMPLIA (curva calma, sin sobresaltos);
+  // al subirlo se va cerrando hasta ver diferencias de milesimas. Auto = ajuste a los datos.
+  const spanDatos=Math.max(maxV-minV,0.05);
+  const piso=(vista==='parciales')?0.8:((mode==='vuelta')?3.0:0.9);              // rango minimo en segundos con el zoom al minimo
+  const ancho=Math.max(spanDatos*2.4,piso);          // zoom 0
+  const angosto=spanDatos*0.15;                      // zoom 1
+  let span;
+  if(autoFit){
+    span=spanDatos*1.35;
+    const z=Math.log(span/ancho)/Math.log(angosto/ancho);
+    zoom=Math.min(Math.max(z,0),1);
+    const sl=document.getElementById('zoom'); if(sl) sl.value=Math.round(zoom*100);
+  } else {
+    span=ancho*Math.pow(angosto/ancho,zoom);
+  }
+  // centrado: con escala amplia, en el medio de los datos; al cerrar, sobre la mediana
+  const medio=(minV+maxV)/2, centro=autoFit?medio:medio+(mediana-medio)*zoom;
+  const yMin=centro-span/2,yMax=centro+span/2;
+  const pad={l:58,r:22,t:12,b:24},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b,xStep=pw/Math.max(NLAPS-1,1);
+  ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.fillStyle='#999';ctx.font='9.5px Arial';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const y=pad.t+ph/4*i;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+pw,y);ctx.stroke();
+    ctx.fillText(fmtT(yMax-(yMax-yMin)*(i/4)),pad.l-5,y+3);}
+  ctx.textAlign='center';
+  const every=NLAPS>16?2:1;
+  for(let i=0;i<NLAPS;i++){if(i%every&&i!==NLAPS-1)continue;ctx.fillText('V'+LAPS[i],pad.l+i*xStep,H-pad.b+13);}
+  const xy=(i,v)=>({x:pad.l+i*xStep,y:pad.t+ph*(1-(v-yMin)/(yMax-yMin))});
+  ctx.save();ctx.beginPath();ctx.rect(pad.l-8,pad.t-2,pw+16,ph+4);ctx.clip();
+  act.forEach(a=>{
+    ctx.strokeStyle=a.color;ctx.lineWidth=2;ctx.beginPath();let started=false,prev=null;
+    a.s.forEach((o,i)=>{if(o.val==null)return;const p=xy(i,o.val-(a.off||0));
+      if(!started){ctx.moveTo(p.x,p.y);started=true;}else{const cx=(prev.x+p.x)/2;ctx.bezierCurveTo(cx,prev.y,cx,p.y,p.x,p.y);}prev=p;});
+    ctx.stroke();
+    a.s.forEach((o,i)=>{if(o.val==null)return;const p=xy(i,o.val-(a.off||0));
+      if(o.neutral){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI/4);ctx.fillStyle='#C8A84B';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.rect(-4.5,-4.5,9,9);ctx.fill();ctx.stroke();ctx.restore();
+        ctx.save();ctx.fillStyle='#8a6d1f';ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.fillText('AS',p.x,p.y-8);ctx.restore();}
+      else{ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,7);ctx.fillStyle=a.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.stroke();}});});
+  ctx.restore();}
+function cards(act){
+  const box=document.getElementById('stats');
+  if(!act.length){box.innerHTML='';return;}
+  // se ordenan por promedio: primera tarjeta = mejor promedio, última = peor
+  const st=act.map(a=>{
+    const real=a.s.filter(o=>!o.neutral&&o.val!=null).map(o=>o.val),neu=a.s.filter(o=>o.neutral).length;
+    const av=real.length?real.reduce((x,y)=>x+y,0)/real.length:null;
+    return {a:a,real:real,neu:neu,av:av};});
+  // en la vista de parciales el orden tiene que ser P1..P5: ordenarlos por promedio
+  // seria ordenarlos por largo del parcial, que no dice nada
+  if(vista!=='parciales') st.sort((p,q)=>{
+    if(p.av==null&&q.av==null)return 0;
+    if(p.av==null)return 1;
+    if(q.av==null)return -1;
+    return p.av-q.av;});
+  const mejorAv=st.length&&st[0].av!=null?st[0].av:null;
+  box.innerHTML=st.map(function(o,i){
+    const a=o.a,real=o.real,neu=o.neu;
+    const txt=(a.color==='#F5B301'||a.color==='#FFE082')?'#111':'#fff';   // el amarillo necesita texto oscuro
+    const rk='<span class="stat-rk" style="background:'+a.color+';color:'+txt+'">'+(i+1)+'º</span>';
+    const chip=a.equipo?'<span class="eq-chip" style="background:'+a.color+'">EQUIPO</span>':'';
+    const cls='stat-card'+(a.equipo?' equipo':'');
+    const head='<div class="stat-name" style="color:'+a.color+'">'+rk+chip+a.label+' <span class="stat-sub">'+a.sub+'</span></div>';
+    if(!real.length)return '<div class="'+cls+'" style="--pc:'+a.color+'">'+head+'<div class="stat-row"><span class="stat-lbl">sin vueltas válidas</span></div></div>';
+    const mn=Math.min(...real),mx=Math.max(...real),av=o.av;
+    const sd=Math.sqrt(real.reduce((x,y)=>x+(y-av)*(y-av),0)/real.length);
+    const dif=(i===0||mejorAv==null||vista==='parciales')?'':'<span class="stat-dif">+'+(av-mejorAv).toFixed(3)+'</span>';
+    return '<div class="'+cls+'" style="--pc:'+a.color+'">'+head+
+      '<div class="stat-row"><span class="stat-lbl">Mejor</span><span class="stat-val" style="color:#16A34A">'+fmtT(mn)+'</span></div>'+
+      '<div class="stat-row"><span class="stat-lbl">Peor</span><span class="stat-val">'+fmtT(mx)+'</span></div>'+
+      '<div class="stat-row"><span class="stat-lbl">Promedio</span><span class="stat-val">'+dif+fmtT(av)+'</span></div>'+
+      '<div class="stat-row"><span class="stat-lbl">Consistencia ±</span><span class="stat-val">'+sd.toFixed(3)+'s</span></div>'+
+      '<div class="stat-row"><span class="stat-lbl">Vueltas válidas</span><span class="stat-val">'+real.length+(neu?' <span style="color:#B8860B">(+'+neu+' AS)</span>':'')+'</span></div>'+
+      '</div>';}).join('');}
+const trk=document.getElementById('trk'),mpSec=document.getElementById('mpSec');
+function syncTrack(){const on=mode==='sector';
+  if(trk){trk.classList.toggle('sel',on);
+    trk.querySelectorAll('.seg').forEach(p=>p.classList.toggle('on',on&&+p.dataset.s===sector));}
+  if(mpSec)mpSec.innerHTML=on?`<span style="color:${SCOL[sector]==='#F5B301'?'#B8860B':SCOL[sector]}">PARCIAL ${sector+1}</span>`:'Vuelta completa';}
+if(trk)trk.querySelectorAll('.hit,.lbl').forEach(el=>el.addEventListener('click',()=>{
+  const s=+el.dataset.s;if(mode==='sector'&&sector===s)setMode('vuelta');else setSector(s,null);}));
+document.getElementById('zoom').oninput=function(){zoom=this.value/100;autoFit=false;draw();};
+document.getElementById('zauto').onclick=()=>{autoFit=true;draw();};
+addEventListener('resize',draw);
+if(window.ResizeObserver){let t=null;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(draw,60);}).observe(document.getElementById('wrap'));}
+(function(){const t=document.getElementById('mapToggle'),p=document.getElementById('mapPanel'),c=document.getElementById('mapClose');
+ if(!t||!p)return;
+ t.addEventListener('click',()=>{const o=p.classList.toggle('open');t.classList.toggle('on',o);});
+ c.addEventListener('click',()=>{p.classList.remove('open');t.classList.remove('on');});
+ const h=p.querySelector('.mp-head');let dx=0,dy=0,drag=false;
+ function st(cx,cy,tg){if(tg&&tg.closest('.mp-close'))return false;const r=p.getBoundingClientRect();p.style.right='auto';p.style.left=r.left+'px';p.style.top=r.top+'px';dx=cx-r.left;dy=cy-r.top;drag=true;return true;}
+ function mv(cx,cy){if(!drag)return;p.style.left=Math.max(4,Math.min(cx-dx,innerWidth-p.offsetWidth-4))+'px';p.style.top=Math.max(4,Math.min(cy-dy,innerHeight-p.offsetHeight-4))+'px';}
+ h.addEventListener('mousedown',e=>{if(st(e.clientX,e.clientY,e.target))e.preventDefault();});
+ addEventListener('mousemove',e=>mv(e.clientX,e.clientY));addEventListener('mouseup',()=>drag=false);
+ h.addEventListener('touchstart',e=>st(e.touches[0].clientX,e.touches[0].clientY,e.target),{passive:true});
+ addEventListener('touchmove',e=>{if(drag){mv(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();}},{passive:false});
+ addEventListener('touchend',()=>drag=false);})();
+// impresión: fijamos el lienzo al ancho de una A4 apaisada y redibujamos
+function printPrep(on){document.body.classList.toggle('printing',on);draw();}
+document.getElementById('btnPrint').onclick=()=>{printPrep(true);setTimeout(()=>{window.print();},60);};
+addEventListener('beforeprint',()=>printPrep(true));
+addEventListener('afterprint',()=>printPrep(false));
+setVista('pilotos');syncTrack();title();draw();
+</script></body></html>
