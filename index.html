@@ -51,6 +51,12 @@
                  le sacás los /* */ y queda "Fecha 15" arriba del circuito)
       cuando:    los días, sin el número de fecha
 
+  UN ANÁLISIS QUE NO ES CPP, RITMO NI EVOLUCIÓN
+  Va dentro del evento al que pertenece, en  extras: , y sale como un botón más
+  detrás de los otros, con el nombre que le pongas:
+
+      extras:[ { t:"Post-clasificación", u:"p:/Mi_Archivo.html" } ]
+
   CARGAR UN ANÁLISIS
   Le agregás la dirección al evento que corresponda:
 
@@ -451,7 +457,10 @@ var FECHAS = [
         evo:"p:/evolucion-t4000-ent3.html" },
       { n:"Clasificación",
         cpp:"p:/clasificacion.html",
-        evo:"p:/evolucion.html" },
+        evo:"p:/evolucion.html",
+        /* análisis sueltos del evento: salen como botón propio, detrás de los
+           de siempre, con el nombre que les pongas acá */
+        extras:[ { t:"Post-clasificación", u:"p:/PostClasificacion_LaPlata_Salse_V4_V2.html" } ] },
       { n:"Final" }
     ]
   }
@@ -579,6 +588,28 @@ var FECHAS = [
           s.appendChild(el("span","dot falta"));
           s.appendChild(document.createTextNode(tipo.t));
           enlaces.appendChild(s);
+        }
+      });
+
+      /* análisis extra del evento (ev.extras), detrás de los de siempre */
+      (ev.extras || []).forEach(function(x){
+        totales++;
+        if(x.u){
+          hechos++;
+          var ax = el("a","chip");
+          ax.href = direccion(x.u);
+          ax.target = "_blank";
+          ax.rel = "noopener";
+          ax.appendChild(el("span","dot extra"));
+          ax.appendChild(document.createTextNode(x.t));
+          enlaces.appendChild(ax);
+        } else {
+          var sx = el("span","chip falta");
+          sx.setAttribute("aria-disabled","true");
+          sx.title = "Todavía sin cargar";
+          sx.appendChild(el("span","dot falta"));
+          sx.appendChild(document.createTextNode(x.t));
+          enlaces.appendChild(sx);
         }
       });
 
