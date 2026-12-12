@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Análisis de Tiempos 2026</title>
 
-<!-- Ícono para el acceso directo en el celular (logo PVT) -->
-<link rel="apple-touch-icon" href="https://peter2514.github.io/tn-mgc/v2/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="https://peter2514.github.io/tn-mgc/v2/icon-192.png">
+<!-- Ícono para el acceso directo en el celular. Cuando subas al repo un
+     icon-192.png propio de la categoría, se descomentan estas dos líneas. -->
+<!-- <link rel="apple-touch-icon" href="apple-touch-icon.png"> -->
+<!-- <link rel="icon" type="image/png" href="icon-192.png"> -->
 <meta name="theme-color" content="#0d0e11">
 <meta name="apple-mobile-web-app-title" content="PVT T4000">
 
@@ -110,15 +111,16 @@
     justify-content:center;
   }
   .plato{
-    background:var(--amber);
-    border-radius:50%;
-    padding:7px;
+    background:#fff;
+    border-radius:8px;
+    padding:9px 14px;
     display:flex;
+    align-items:center;
     line-height:0;
   }
   .banda img{
-    width:96px;
-    height:96px;
+    height:52px;
+    width:auto;
     display:block;
   }
 
@@ -371,7 +373,7 @@
 
   @media (max-width:560px){
     .banda{padding-block:11px;}
-    .banda img{width:76px;height:76px;}.plato{padding:6px;}
+    .banda img{height:40px;}.plato{padding:7px 11px;}
     .wrap{padding-block:14px 16px;}
     .meta{align-items:flex-end;}
     .sede{display:none;}
@@ -392,7 +394,7 @@
 </head>
 <body>
 
-<div class="banda"><span class="plato"><img src="https://peter2514.github.io/tn-mgc/v2/icon-192.png" alt="PVT"></span></div>
+<div class="banda"><span class="plato"><img src="data:image/png;base64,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" alt="Pedro Viglietti"></span></div>
 
 <div class="wrap">
 
@@ -447,7 +449,9 @@ var FECHAS = [
       { n:"3er Entrenamiento",
         cpp:"p:/cpp-t4000-ent3.html",
         evo:"p:/evolucion-t4000-ent3.html" },
-      { n:"Clasificación" },
+      { n:"Clasificación",
+        cpp:"p:/clasificacion.html",
+        evo:"p:/evolucion.html" },
       { n:"Final" }
     ]
   }
