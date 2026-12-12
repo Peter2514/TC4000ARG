@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light"><title>CPP — Tc4000 · Clasificación</title><style>
+:root{color-scheme:light only}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:Arial,sans-serif;background:#EFEFEC;color:#111;font-size:12px;display:flex;flex-direction:column}
+header{background:#0D1B2A;padding:5px 10px;display:flex;align-items:center;gap:8px;border-bottom:3px solid #C8A84B;flex-shrink:0;padding-right:120px}
+.logo-plaque{background:#fff;border-radius:3px;padding:3px 5px;display:flex;align-items:center;height:30px;min-width:48px;flex-shrink:0}
+.header-text{flex:1;min-width:0}
+.header-title{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-title em{color:#C8A84B;font-style:normal}
+.header-sub{font-size:9px;color:rgba(255,255,255,.5);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{background:#1A2E45;padding:3px 10px;font-size:10px;color:rgba(255,255,255,.7);flex-shrink:0}
+.hint b{color:#C8A84B}
+.scroll-wrap{flex:1;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px}
+.grid{display:flex;flex-direction:row;gap:6px;min-width:max-content;align-items:flex-start}
+.sec-col{width:264px;flex-shrink:0}
+.sec-head{background:#0D1B2A;color:#C8A84B;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;text-align:center;padding:5px 3px;border-radius:4px 4px 0 0;cursor:pointer;border-top:3px solid var(--sc);transition:box-shadow .15s}
+.sec-head.active{background:var(--sc);color:#fff;box-shadow:0 0 10px var(--sc)}
+.sec-head.active.s4{color:#111}
+.sec-sub,.row,.ref-row,.vt-row{display:grid;grid-template-columns:20px 1fr 50px 44px 40px;padding:2px 3px;align-items:center}
+.sec-sub{background:#1A2E45}
+.sec-sub span{font-size:8px;font-weight:700;color:#C8A84B;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.sec-sub span:nth-child(2){text-align:left;padding-left:2px}
+.row{border-bottom:.5px solid #e0e0da;cursor:pointer;background:#fff;transition:filter .1s}
+.row:nth-child(odd){background:#F4F4F4}
+.row.p1{background:#FFF3CD !important}
+.row:hover{filter:brightness(.92)}
+.r-pos{font-size:10px;font-weight:700;color:#999;text-align:center;line-height:1.55}
+.r-name{font-size:10.5px;font-weight:500;color:#111;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.55}
+.r-time{font-size:11px;font-weight:600;text-align:center;color:#111;line-height:1.55}
+.r-gap,.r-pct{font-size:9.5px;color:#888;text-align:center;line-height:1.55}
+.r-lap{font-size:7.5px;color:#aaa;font-weight:600;margin-left:3px}
+.row.p1 .r-pos{color:#856404} .row.p1 .r-name{font-weight:700}
+.row.hl .r-pos,.row.hl .r-name,.row.hl .r-time{color:#fff !important}
+.row.hl .r-gap,.row.hl .r-pct{color:rgba(255,255,255,.88) !important}
+.ref-row{background:#8B0000;border-top:1.5px solid #C0392B;border-radius:0 0 4px 4px;cursor:default}
+.ref-icon{font-size:10px;font-weight:700;color:#FFD0D0;text-align:center;line-height:1.55}
+.ref-name{font-size:10px;font-weight:700;color:#fff;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.55}
+.ref-time{font-size:11px;font-weight:700;color:#FFD0D0;text-align:center;line-height:1.55}
+.ref-total{grid-column:4 / span 2;font-size:10.5px;font-weight:700;color:#C8A84B;text-align:center;line-height:1.55}
+.vt-row{border-top:.5px solid rgba(255,255,255,.1);cursor:default}
+.vt-row span{color:#fff;font-weight:700;line-height:1.55}
+.vt-row:last-child{border-radius:0 0 4px 4px}
+#pop{display:none;position:fixed;z-index:99;background:#fff;border-radius:10px;padding:12px 14px;width:236px;box-shadow:0 8px 32px rgba(0,0,0,.35);border:1px solid #C8A84B}
+#pop.open{display:block}
+.mtitle{font-size:12.5px;font-weight:700;color:#0D1B2A;margin-bottom:9px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+.sw{width:28px;height:28px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:transform .1s,border-color .1s}
+.sw:hover{transform:scale(1.18);border-color:#0D1B2A} .sw.active{border-color:#0D1B2A;transform:scale(1.1)}
+.mbtns{display:flex;gap:8px;justify-content:flex-end}
+.mbtn{font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:5px;border:none;cursor:pointer}
+.mbtn-clr{background:#FEE2E2;color:#9B1C1C} .mbtn-cancel{background:#F3F4F6;color:#555}
+.maptoggle{position:fixed;top:11px;right:12px;z-index:80;font:700 11px Arial;padding:5px 12px;border-radius:6px;border:1.5px solid #C8A84B;background:rgba(13,27,42,.6);color:#C8A84B;cursor:pointer}
+.maptoggle.on{background:#C8A84B;color:#0D1B2A}
+.mappanel{position:fixed;top:48px;right:14px;width:400px;max-width:92vw;background:#fff;border:.5px solid #C8A84B;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:80;padding:7px 9px;display:none}
+.mappanel.open{display:block}
+.mp-head{display:flex;justify-content:space-between;align-items:center;font:700 9px Arial;color:#0D1B2A;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+.mp-head span::before{content:"\2837  ";color:#C8A84B}
+.mp-close{border:none;background:transparent;font-size:16px;line-height:1;cursor:pointer;color:#999;padding:0 2px}
+.mp-sec{font:700 10px Arial;text-align:center;margin-top:3px;min-height:14px;color:#0D1B2A}
+#trk .seg{transition:opacity .15s,stroke-width .15s}
+#trk.sel .seg{opacity:.35}
+#trk.sel .seg.on{opacity:1;stroke-width:19;filter:url(#glow)}
+
+header{padding-right:210px}
+.printbtn{position:fixed;top:11px;right:104px;z-index:80;font:700 11px Arial;padding:5px 12px;border-radius:6px;border:1.5px solid #C8A84B;background:rgba(13,27,42,.6);color:#C8A84B;cursor:pointer}
+.printbtn:hover{background:#C8A84B;color:#0D1B2A}
+@media print{
+  @page{size:A4 landscape;margin:5mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{height:auto;overflow:visible}
+  body{background:#fff;display:block}
+  header{padding:3px 6px;padding-right:6px;border-bottom-width:2px}
+  .logo-plaque{height:24px;min-width:42px;padding:2px 4px}
+  .logo-plaque img{height:18px !important}
+  .header-title{font-size:11.5px}
+  .header-sub{font-size:8px;white-space:normal}
+  .hint,.maptoggle,.mappanel,#pop,.printbtn{display:none !important}
+  .scroll-wrap{overflow:visible;padding:4px 0 0}
+  /* minmax(0,...) es clave: sin eso un apellido largo ensancha la columna
+     y los 5 parciales no entran en el ancho de la hoja */
+  .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;min-width:0;width:100%;align-items:start}
+  .sec-col{width:auto;min-width:0;break-inside:avoid}
+  .sec-head{font-size:9.03px;padding:2px;letter-spacing:.04em;border-top-width:3px}
+  .sec-sub span{font-size:6.65px;letter-spacing:0}
+  /* la columna del tiempo lleva además la vuelta de origen (V10): sin ese ancho
+     extra el "V10" se corta al imprimir */
+  .sec-sub,.row,.ref-row,.vt-row{grid-template-columns:16px 1fr 48px 33px 32px;padding:0 2px}
+  .row{break-inside:avoid;border-bottom-width:.4px}
+  .r-pos{font-size:7.98px;line-height:1.6}
+  .r-name{font-size:9.50px;line-height:1.6}
+  .r-time{font-size:9.97px;line-height:1.6}
+  .r-gap,.r-pct{font-size:7.98px;line-height:1.6}
+  .ref-icon{font-size:7.98px;line-height:1.6}
+  .ref-name{font-size:8.84px;line-height:1.6}
+  .ref-time{font-size:9.97px;line-height:1.6}
+  .ref-total{font-size:8.84px;line-height:1.6}
+  .vt-row span{font-size:8.84px !important;line-height:1.6}
+}
+</style></head><body><header><div class="logo-plaque"><img src="data:image/png;base64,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" style="height:22px;width:auto;display:block"></div><div class="header-text"><div class="header-title">TC4000 &nbsp;·&nbsp; <em>Clasificación</em></div><div class="header-sub">Turismo 4000 Argentino · Clasificación Por Parciales</div></div></header><div class="hint"><b>Clasificación</b> — mejor tiempo de cada piloto en cada parcial por separado; la VT es la suma de los 5. Al lado de cada tiempo, en gris, la vuelta de la que salió. Tocá un piloto → color (se marca en los 5 parciales y muestra su VT).</div><div class="scroll-wrap"><div class="grid" id="grid"></div></div><button class="printbtn" onclick="window.print()" title="Imprimir en A4 apaisado">🖨 Imprimir</button><div id="pop"><div class="mtitle">Color para <span id="mpilot"></span></div><div class="swatches" id="swatches"></div><div class="mbtns"><button class="mbtn mbtn-clr" onclick="clearColor()">Quitar color</button><button class="mbtn mbtn-cancel" onclick="closePop()">Cancelar</button></div></div><script>
+const SECTORS=[{"label": "PARCIAL 1", "rows": [{"pos": 1, "name": "GONZALEZ G.", "time": "14.413", "lap": 4, "gap": "", "pct": "—"}, {"pos": 2, "name": "NEWING J.", "time": "14.418", "lap": 4, "gap": "+0.005", "pct": "0.03%"}, {"pos": 3, "name": "COSTANZO N.", "time": "14.465", "lap": 2, "gap": "+0.052", "pct": "0.36%"}, {"pos": 4, "name": "VILLAMAYOR N.", "time": "14.514", "lap": 5, "gap": "+0.101", "pct": "0.70%"}, {"pos": 5, "name": "MUTEVELIS M.", "time": "14.552", "lap": 4, "gap": "+0.139", "pct": "0.96%"}, {"pos": 6, "name": "CORRAL F.", "time": "14.638", "lap": 2, "gap": "+0.225", "pct": "1.56%"}, {"pos": 7, "name": "SALSE S.", "time": "14.659", "lap": 4, "gap": "+0.246", "pct": "1.71%"}, {"pos": 8, "name": "LYNN F.", "time": "14.728", "lap": 3, "gap": "+0.315", "pct": "2.19%"}, {"pos": 9, "name": "BARTUCCI A.", "time": "14.759", "lap": 4, "gap": "+0.346", "pct": "2.40%"}, {"pos": 10, "name": "GRIJNIEWICZ G.", "time": "14.781", "lap": 4, "gap": "+0.368", "pct": "2.55%"}, {"pos": 11, "name": "ZUBIA R.", "time": "14.801", "lap": 4, "gap": "+0.388", "pct": "2.69%"}, {"pos": 12, "name": "NEWING W.", "time": "14.820", "lap": 3, "gap": "+0.407", "pct": "2.82%"}, {"pos": 13, "name": "CECIAGA O.", "time": "14.894", "lap": 4, "gap": "+0.481", "pct": "3.34%"}, {"pos": 14, "name": "TADDEO M.", "time": "14.909", "lap": 3, "gap": "+0.496", "pct": "3.44%"}, {"pos": 15, "name": "GONZALEZ L.", "time": "14.994", "lap": 3, "gap": "+0.581", "pct": "4.03%"}, {"pos": 16, "name": "BARNETCHE F.", "time": "15.032", "lap": 4, "gap": "+0.619", "pct": "4.29%"}, {"pos": 17, "name": "SEXE N.", "time": "15.052", "lap": 1, "gap": "+0.639", "pct": "4.43%"}, {"pos": 18, "name": "KECHICHIAN A.", "time": "15.069", "lap": 2, "gap": "+0.656", "pct": "4.55%"}, {"pos": 19, "name": "TONLORENZI M.", "time": "15.079", "lap": 1, "gap": "+0.666", "pct": "4.62%"}, {"pos": 20, "name": "KECHICHIAN K.", "time": "15.281", "lap": 2, "gap": "+0.868", "pct": "6.02%"}]}, {"label": "PARCIAL 2", "rows": [{"pos": 1, "name": "GONZALEZ G.", "time": "14.606", "lap": 2, "gap": "", "pct": "—"}, {"pos": 2, "name": "SALSE S.", "time": "14.661", "lap": 4, "gap": "+0.055", "pct": "0.38%"}, {"pos": 3, "name": "VILLAMAYOR N.", "time": "14.662", "lap": 5, "gap": "+0.056", "pct": "0.38%"}, {"pos": 4, "name": "NEWING W.", "time": "14.705", "lap": 2, "gap": "+0.099", "pct": "0.68%"}, {"pos": 5, "name": "BARNETCHE F.", "time": "14.904", "lap": 4, "gap": "+0.298", "pct": "2.04%"}, {"pos": 6, "name": "NEWING J.", "time": "14.927", "lap": 4, "gap": "+0.321", "pct": "2.20%"}, {"pos": 7, "name": "COSTANZO N.", "time": "15.042", "lap": 4, "gap": "+0.436", "pct": "2.99%"}, {"pos": 8, "name": "ZUBIA R.", "time": "15.145", "lap": 2, "gap": "+0.539", "pct": "3.69%"}, {"pos": 9, "name": "TONLORENZI M.", "time": "15.158", "lap": 3, "gap": "+0.552", "pct": "3.78%"}, {"pos": 10, "name": "KECHICHIAN A.", "time": "15.163", "lap": 4, "gap": "+0.557", "pct": "3.81%"}, {"pos": 11, "name": "GONZALEZ L.", "time": "15.215", "lap": 3, "gap": "+0.609", "pct": "4.17%"}, {"pos": 12, "name": "GRIJNIEWICZ G.", "time": "15.289", "lap": 1, "gap": "+0.683", "pct": "4.68%"}, {"pos": 13, "name": "CECIAGA O.", "time": "15.322", "lap": 2, "gap": "+0.716", "pct": "4.90%"}, {"pos": 14, "name": "TADDEO M.", "time": "15.350", "lap": 2, "gap": "+0.744", "pct": "5.09%"}, {"pos": 15, "name": "SEXE N.", "time": "15.433", "lap": 2, "gap": "+0.827", "pct": "5.66%"}, {"pos": 16, "name": "LYNN F.", "time": "15.462", "lap": 2, "gap": "+0.856", "pct": "5.86%"}, {"pos": 17, "name": "BARTUCCI A.", "time": "15.561", "lap": 2, "gap": "+0.955", "pct": "6.54%"}, {"pos": 18, "name": "CORRAL F.", "time": "15.740", "lap": 2, "gap": "+1.134", "pct": "7.76%"}, {"pos": 19, "name": "MUTEVELIS M.", "time": "15.789", "lap": 2, "gap": "+1.183", "pct": "8.10%"}, {"pos": 20, "name": "KECHICHIAN K.", "time": "15.894", "lap": 3, "gap": "+1.288", "pct": "8.82%"}]}, {"label": "PARCIAL 3", "rows": [{"pos": 1, "name": "GONZALEZ G.", "time": "12.945", "lap": 4, "gap": "", "pct": "—"}, {"pos": 2, "name": "VILLAMAYOR N.", "time": "13.028", "lap": 3, "gap": "+0.083", "pct": "0.64%"}, {"pos": 3, "name": "NEWING W.", "time": "13.041", "lap": 4, "gap": "+0.096", "pct": "0.74%"}, {"pos": 4, "name": "COSTANZO N.", "time": "13.049", "lap": 4, "gap": "+0.104", "pct": "0.80%"}, {"pos": 5, "name": "SALSE S.", "time": "13.079", "lap": 3, "gap": "+0.134", "pct": "1.04%"}, {"pos": 6, "name": "BARNETCHE F.", "time": "13.142", "lap": 4, "gap": "+0.197", "pct": "1.52%"}, {"pos": 7, "name": "SEXE N.", "time": "13.206", "lap": 2, "gap": "+0.261", "pct": "2.02%"}, {"pos": 8, "name": "CECIAGA O.", "time": "13.279", "lap": 3, "gap": "+0.334", "pct": "2.58%"}, {"pos": 9, "name": "NEWING J.", "time": "13.304", "lap": 4, "gap": "+0.359", "pct": "2.77%"}, {"pos": 10, "name": "TONLORENZI M.", "time": "13.333", "lap": 3, "gap": "+0.388", "pct": "3.00%"}, {"pos": 11, "name": "ZUBIA R.", "time": "13.338", "lap": 2, "gap": "+0.393", "pct": "3.04%"}, {"pos": 12, "name": "GONZALEZ L.", "time": "13.338", "lap": 1, "gap": "+0.393", "pct": "3.04%"}, {"pos": 13, "name": "LYNN F.", "time": "13.346", "lap": 2, "gap": "+0.401", "pct": "3.10%"}, {"pos": 14, "name": "GRIJNIEWICZ G.", "time": "13.350", "lap": 2, "gap": "+0.405", "pct": "3.13%"}, {"pos": 15, "name": "TADDEO M.", "time": "13.408", "lap": 2, "gap": "+0.463", "pct": "3.58%"}, {"pos": 16, "name": "BARTUCCI A.", "time": "13.510", "lap": 4, "gap": "+0.565", "pct": "4.36%"}, {"pos": 17, "name": "CORRAL F.", "time": "13.575", "lap": 4, "gap": "+0.630", "pct": "4.87%"}, {"pos": 18, "name": "KECHICHIAN A.", "time": "13.642", "lap": 2, "gap": "+0.697", "pct": "5.38%"}, {"pos": 19, "name": "MUTEVELIS M.", "time": "13.692", "lap": 1, "gap": "+0.747", "pct": "5.77%"}, {"pos": 20, "name": "KECHICHIAN K.", "time": "13.725", "lap": 4, "gap": "+0.780", "pct": "6.03%"}]}, {"label": "PARCIAL 4", "rows": [{"pos": 1, "name": "VILLAMAYOR N.", "time": "28.808", "lap": 2, "gap": "", "pct": "—"}, {"pos": 2, "name": "SALSE S.", "time": "28.825", "lap": 2, "gap": "+0.017", "pct": "0.06%"}, {"pos": 3, "name": "NEWING W.", "time": "28.996", "lap": 1, "gap": "+0.188", "pct": "0.65%"}, {"pos": 4, "name": "SEXE N.", "time": "29.037", "lap": 1, "gap": "+0.229", "pct": "0.79%"}, {"pos": 5, "name": "GONZALEZ G.", "time": "29.058", "lap": 2, "gap": "+0.250", "pct": "0.87%"}, {"pos": 6, "name": "BARNETCHE F.", "time": "29.064", "lap": 2, "gap": "+0.256", "pct": "0.89%"}, {"pos": 7, "name": "TONLORENZI M.", "time": "29.280", "lap": 4, "gap": "+0.472", "pct": "1.64%"}, {"pos": 8, "name": "NEWING J.", "time": "29.299", "lap": 4, "gap": "+0.491", "pct": "1.70%"}, {"pos": 9, "name": "CECIAGA O.", "time": "29.364", "lap": 2, "gap": "+0.556", "pct": "1.93%"}, {"pos": 10, "name": "TADDEO M.", "time": "29.374", "lap": 2, "gap": "+0.566", "pct": "1.96%"}, {"pos": 11, "name": "COSTANZO N.", "time": "29.378", "lap": 1, "gap": "+0.570", "pct": "1.98%"}, {"pos": 12, "name": "GRIJNIEWICZ G.", "time": "29.431", "lap": 4, "gap": "+0.623", "pct": "2.16%"}, {"pos": 13, "name": "BARTUCCI A.", "time": "29.460", "lap": 3, "gap": "+0.652", "pct": "2.26%"}, {"pos": 14, "name": "LYNN F.", "time": "29.476", "lap": 2, "gap": "+0.668", "pct": "2.32%"}, {"pos": 15, "name": "ZUBIA R.", "time": "29.480", "lap": 3, "gap": "+0.672", "pct": "2.33%"}, {"pos": 16, "name": "MUTEVELIS M.", "time": "29.488", "lap": 4, "gap": "+0.680", "pct": "2.36%"}, {"pos": 17, "name": "GONZALEZ L.", "time": "29.565", "lap": 3, "gap": "+0.757", "pct": "2.63%"}, {"pos": 18, "name": "KECHICHIAN A.", "time": "29.703", "lap": 2, "gap": "+0.895", "pct": "3.11%"}, {"pos": 19, "name": "CORRAL F.", "time": "30.036", "lap": 4, "gap": "+1.228", "pct": "4.26%"}, {"pos": 20, "name": "KECHICHIAN K.", "time": "30.436", "lap": 3, "gap": "+1.628", "pct": "5.65%"}]}, {"label": "PARCIAL 5", "rows": [{"pos": 1, "name": "GONZALEZ G.", "time": "18.934", "lap": 1, "gap": "", "pct": "—"}, {"pos": 2, "name": "VILLAMAYOR N.", "time": "19.009", "lap": 2, "gap": "+0.075", "pct": "0.40%"}, {"pos": 3, "name": "SALSE S.", "time": "19.081", "lap": 2, "gap": "+0.147", "pct": "0.78%"}, {"pos": 4, "name": "NEWING W.", "time": "19.186", "lap": 3, "gap": "+0.252", "pct": "1.33%"}, {"pos": 5, "name": "NEWING J.", "time": "19.212", "lap": 3, "gap": "+0.278", "pct": "1.47%"}, {"pos": 6, "name": "BARNETCHE F.", "time": "19.250", "lap": 4, "gap": "+0.316", "pct": "1.67%"}, {"pos": 7, "name": "TADDEO M.", "time": "19.323", "lap": 2, "gap": "+0.389", "pct": "2.05%"}, {"pos": 8, "name": "GRIJNIEWICZ G.", "time": "19.338", "lap": 4, "gap": "+0.404", "pct": "2.13%"}, {"pos": 9, "name": "TONLORENZI M.", "time": "19.352", "lap": 1, "gap": "+0.418", "pct": "2.21%"}, {"pos": 10, "name": "SEXE N.", "time": "19.434", "lap": 1, "gap": "+0.500", "pct": "2.64%"}, {"pos": 11, "name": "COSTANZO N.", "time": "19.443", "lap": 3, "gap": "+0.509", "pct": "2.69%"}, {"pos": 12, "name": "BARTUCCI A.", "time": "19.449", "lap": 3, "gap": "+0.515", "pct": "2.72%"}, {"pos": 13, "name": "CECIAGA O.", "time": "19.452", "lap": 4, "gap": "+0.518", "pct": "2.74%"}, {"pos": 14, "name": "MUTEVELIS M.", "time": "19.480", "lap": 4, "gap": "+0.546", "pct": "2.88%"}, {"pos": 15, "name": "ZUBIA R.", "time": "19.500", "lap": 3, "gap": "+0.566", "pct": "2.99%"}, {"pos": 16, "name": "LYNN F.", "time": "19.522", "lap": 2, "gap": "+0.588", "pct": "3.11%"}, {"pos": 17, "name": "GONZALEZ L.", "time": "19.647", "lap": 1, "gap": "+0.713", "pct": "3.77%"}, {"pos": 18, "name": "CORRAL F.", "time": "19.691", "lap": 3, "gap": "+0.757", "pct": "4.00%"}, {"pos": 19, "name": "KECHICHIAN A.", "time": "19.741", "lap": 2, "gap": "+0.807", "pct": "4.26%"}, {"pos": 20, "name": "KECHICHIAN K.", "time": "20.110", "lap": 4, "gap": "+1.176", "pct": "6.21%"}]}];
+const BEST={"VILLAMAYOR N.": [14.514, 14.662, 13.028, 28.808, 19.009], "GONZALEZ G.": [14.413, 14.606, 12.945, 29.058, 18.934], "SALSE S.": [14.659, 14.661, 13.079, 28.825, 19.081], "NEWING W.": [14.82, 14.705, 13.041, 28.996, 19.186], "NEWING J.": [14.418, 14.927, 13.304, 29.299, 19.212], "BARNETCHE F.": [15.032, 14.904, 13.142, 29.064, 19.25], "COSTANZO N.": [14.465, 15.042, 13.049, 29.378, 19.443], "CECIAGA O.": [14.894, 15.322, 13.279, 29.364, 19.452], "TADDEO M.": [14.909, 15.35, 13.408, 29.374, 19.323], "ZUBIA R.": [14.801, 15.145, 13.338, 29.48, 19.5], "TONLORENZI M.": [15.079, 15.158, 13.333, 29.28, 19.352], "GRIJNIEWICZ G.": [14.781, 15.289, 13.35, 29.431, 19.338], "LYNN F.": [14.728, 15.462, 13.346, 29.476, 19.522], "SEXE N.": [15.052, 15.433, 13.206, 29.037, 19.434], "GONZALEZ L.": [14.994, 15.215, 13.338, 29.565, 19.647], "BARTUCCI A.": [14.759, 15.561, 13.51, 29.46, 19.449], "MUTEVELIS M.": [14.552, 15.789, 13.692, 29.488, 19.48], "KECHICHIAN A.": [15.069, 15.163, 13.642, 29.703, 19.741], "CORRAL F.": [14.638, 15.74, 13.575, 30.036, 19.691], "KECHICHIAN K.": [15.281, 15.894, 13.725, 30.436, 20.11]};
+const REF_NAME="GONZALEZ G.";
+const REF_SECTORS=[14.413, 14.606, 12.945, 29.058, 18.934];
+const REF_TOTAL="1:29.956";
+const PALETTE=["#E53935", "#E91E63", "#9C27B0", "#3F51B5", "#2196F3", "#00BCD4", "#009688", "#4CAF50", "#FF9800", "#FF5722", "#795548", "#607D8B", "#F48FB1", "#80CBC4", "#A5D6A7", "#FFE082", "#CE93D8", "#90CAF9"];
+const SCOL=["#E53935", "#2196F3", "#16A34A", "#F5B301", "#111111"];
+const colors={};let current=null,selSec=-1;
+const grid=document.getElementById('grid');const vtContainers=[];const heads=[];
+SECTORS.forEach((sec,si)=>{
+  const col=document.createElement('div');col.className='sec-col';col.style.setProperty('--sc',SCOL[si]);
+  const h=document.createElement('div');h.className='sec-head s'+si;h.textContent=sec.label;h.addEventListener('click',()=>selectSector(selSec===si?-1:si,false));heads.push(h);
+  col.appendChild(h);
+  const sub=document.createElement('div');sub.className='sec-sub';sub.innerHTML='<span>#</span><span>PILOTO</span><span>TIEMPO</span><span>DIF.</span><span>%</span>';col.appendChild(sub);
+  sec.rows.forEach(r=>{
+    const row=document.createElement('div');row.className='row'+(r.pos===1?' p1':'');row.dataset.name=r.name;
+    const lp=r.lap?`<span class="r-lap">V${r.lap}</span>`:'';
+    row.innerHTML=`<span class="r-pos">${r.pos}</span><span class="r-name">${r.name}</span><span class="r-time">${r.time}${lp}</span><span class="r-gap">${r.gap}</span><span class="r-pct">${r.pct}</span>`;
+    row.addEventListener('click',e=>openPop(r.name,e));col.appendChild(row);
+  });
+  const isLast=si===SECTORS.length-1;
+  const refRow=document.createElement('div');refRow.className='ref-row';
+  refRow.innerHTML=`<span class="ref-icon">1°</span><span class="ref-name">${REF_NAME}</span><span class="ref-time">${REF_SECTORS[si]!==null?REF_SECTORS[si].toFixed(3):'—'}</span><span class="ref-total">${isLast?'VT '+REF_TOTAL:''}</span>`;
+  col.appendChild(refRow);
+  const vtC=document.createElement('div');col.appendChild(vtC);vtContainers.push(vtC);
+  grid.appendChild(col);
+});
+function fmt(t){const m=Math.floor(t/60),s=t-m*60;return m>0?m+':'+s.toFixed(3).padStart(6,'0'):t.toFixed(3);}
+function calcVT(name){const s=BEST[name];if(!s||s.some(v=>v===null))return '—';return fmt(s.reduce((a,b)=>a+b,0));}
+function updateVTRows(){
+  const painted=Object.entries(colors);
+  vtContainers.forEach((c,si)=>{
+    c.innerHTML='';
+    painted.forEach(([name,color])=>{
+      const s=BEST[name];if(!s)return;
+      const isLast=si===SECTORS.length-1;
+      const row=document.createElement('div');row.className='vt-row';row.style.background=color+'DD';
+      row.innerHTML=`<span style="font-size:9.5px;text-align:center">VT</span><span style="font-size:10px;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</span><span style="font-size:11px;text-align:center">${s[si]!==null?s[si].toFixed(3):'—'}</span><span style="grid-column:4 / span 2;font-size:10.5px;text-align:center">${isLast?calcVT(name):''}</span>`;
+      c.appendChild(row);
+    });
+  });
+}
+function paint(){document.querySelectorAll('.row').forEach(row=>{const c=colors[row.dataset.name];if(c){row.classList.add('hl');row.style.setProperty('background',c,'important');}else{row.classList.remove('hl');row.style.removeProperty('background');}});updateVTRows();}
+const pop=document.getElementById('pop');
+function openPop(name,e){current=name;document.getElementById('mpilot').textContent=name;const sw=document.getElementById('swatches');sw.innerHTML='';
+  PALETTE.forEach(c=>{const d=document.createElement('div');d.className='sw'+(colors[name]===c?' active':'');d.style.background=c;d.onclick=ev=>{ev.stopPropagation();colors[name]=c;paint();closePop();};sw.appendChild(d);});
+  pop.classList.add('open');const w=pop.offsetWidth,h=pop.offsetHeight;
+  let x=e.clientX+10,y=e.clientY+10;if(x+w>innerWidth-6)x=e.clientX-w-10;if(y+h>innerHeight-6)y=innerHeight-h-6;
+  pop.style.left=Math.max(6,x)+'px';pop.style.top=Math.max(6,y)+'px';e.stopPropagation();}
+function closePop(){pop.classList.remove('open');current=null;}
+function clearColor(){if(current){delete colors[current];paint();}closePop();}
+document.addEventListener('click',e=>{if(pop.classList.contains('open')&&!pop.contains(e.target))closePop();});
+pop.addEventListener('click',e=>e.stopPropagation());
+const trk=document.getElementById('trk'),mpSec=document.getElementById('mpSec');
+function selectSector(si,fromMap){selSec=si;
+  heads.forEach((h,i)=>h.classList.toggle('active',i===si));
+  if(trk){trk.classList.toggle('sel',si>=0);
+    trk.querySelectorAll('.seg').forEach(p=>p.classList.toggle('on',+p.dataset.s===si));}
+  if(mpSec)mpSec.innerHTML=si>=0?`<span style="color:${SCOL[si]==='#F5B301'?'#B8860B':SCOL[si]}">PARCIAL ${si+1}</span>`:'Tocá un parcial';
+  if(fromMap&&si>=0)heads[si].parentElement.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}
+if(trk)trk.querySelectorAll('.hit,.lbl').forEach(el=>el.addEventListener('click',()=>{const s=+el.dataset.s;selectSector(selSec===s?-1:s,true);}));
+selectSector(-1,false);
+(function(){const t=document.getElementById('mapToggle'),p=document.getElementById('mapPanel'),c=document.getElementById('mapClose');
+ if(!t||!p)return;
+ t.addEventListener('click',()=>{const o=p.classList.toggle('open');t.classList.toggle('on',o);});
+ c.addEventListener('click',()=>{p.classList.remove('open');t.classList.remove('on');});
+ const h=p.querySelector('.mp-head');let dx=0,dy=0,drag=false;
+ function st(cx,cy,tg){if(tg&&tg.closest('.mp-close'))return false;const r=p.getBoundingClientRect();p.style.right='auto';p.style.left=r.left+'px';p.style.top=r.top+'px';dx=cx-r.left;dy=cy-r.top;drag=true;return true;}
+ function mv(cx,cy){if(!drag)return;p.style.left=Math.max(4,Math.min(cx-dx,innerWidth-p.offsetWidth-4))+'px';p.style.top=Math.max(4,Math.min(cy-dy,innerHeight-p.offsetHeight-4))+'px';}
+ h.addEventListener('mousedown',e=>{if(st(e.clientX,e.clientY,e.target))e.preventDefault();});
+ addEventListener('mousemove',e=>mv(e.clientX,e.clientY));addEventListener('mouseup',()=>drag=false);
+ h.addEventListener('touchstart',e=>st(e.touches[0].clientX,e.touches[0].clientY,e.target),{passive:true});
+ addEventListener('touchmove',e=>{if(drag){mv(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();}},{passive:false});
+ addEventListener('touchend',()=>drag=false);})();
+</script></body></html>
